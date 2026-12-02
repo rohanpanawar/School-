@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VidyaSetu Smart School App</title>
+  <style>
+    :root {
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --accent: #16a34a;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 76px; }
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff; padding: 16px; position: sticky; top: 0; z-index: 10;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+    header h1 { margin: 0; font-size: 18px; }
+    header p { margin: 4px 0 0; font-size: 12px; opacity: 0.9; }
+    .container { max-width: 720px; margin: 14px auto; padding: 0 12px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; margin-bottom: 14px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+    .card-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .card h2 { margin: 0; font-size: 16px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
+    .stat .num { font-size: 20px; font-weight: 700; color: var(--primary); }
+    .stat .lbl { font-size: 12px; color: var(--muted); }
+    label { display: block; font-size: 12px; font-weight: 600; margin: 8px 0 4px; color: var(--muted); }
+    input, select {
+      width: 100%; padding: 10px; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 14px; background: #fff;
+    }
+    button {
+      border: none; border-radius: 10px; padding: 10px 14px;
+      font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-green { background: var(--accent); color: #fff; }
+    .btn-warn { background: var(--warn); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-sm { padding: 6px 9px; font-size: 12px; border-radius: 8px; }
+    .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+    .gps-box {
+      background: #0f172a; color: #38bdf8; border-radius: 12px;
+      padding: 12px; font-family: monospace; font-size: 13px; margin-top: 10px;
+    }
+    .student-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px;
+      gap: 8px; flex-wrap: wrap;
+    }
+    .badge { padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; display: inline-block; margin-top: 3px; }
+    .p-badge { background: #dcfce7; color: #166534; }
+    .a-badge { background: #fee2e2; color: #991b1b; }
+    .l-badge { background: #fef3c7; color: #92400e; }
+    .receipt {
+      border: 2px dashed #94a3b8; border-radius: 12px; padding: 14px;
+      background: #fffef5; margin-top: 12px; font-size: 13px;
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: #fff; border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr); z-index: 20;
+    }
+    nav.bottom-nav button {
+      background: none; border-radius: 0; padding: 10px 4px;
+      font-size: 11px; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 3px;
+    }
+    nav.bottom-nav button.active { color: var(--primary); font-weight: 700; border-top: 2px solid var(--primary); }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>VidyaSetu Smart School OS</h1>
+  <p>Live Bus GPS • Gate Attendance & WhatsApp Alert • Fee Receipt</p>
+</header>
+
+<div class="container">
+
+  <!-- TAB 1: BUS GPS -->
+  <section id="tab-gps" class="tab-pane active">
+    <div class="card">
+      <h2>Live School Bus GPS Tracker</h2>
+      <label>Bus & Route</label>
+      <input id="busRoute" type="text" value="Bus #04 • Kurwai - Panawar Route" />
+      <label>Parent WhatsApp Number (Country code ke saath, bina + ke)</label>
+      <input id="parentPhone" type="tel" value="919876543210" />
+
+      <div class="row">
+        <button class="btn-green" onclick="startGPS()">Start Live GPS</button>
+        <button class="btn-warn" onclick="stopGPS()">Stop GPS</button>
+        <a id="mapLink" href="#" target="_blank" style="display:none; font-size:13px; font-weight:600; color:#1d4ed8;">Open Google Maps</a>
+      </div>
+
+      <div class="gps-box" id="gpsOutput">
+        Status: Idle (Start Live GPS dabayein)
+      </div>
+
+      <div class="row">
+        <button class="btn-primary" onclick="sendBusWhatsApp()">WhatsApp Par Live Location Bhejein</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: ATTENDANCE -->
+  <section id="tab-att" class="tab-pane">
+    <div class="card">
+      <div class="card-header">
+        <h2>Gate Attendance & Parent Alert</h2>
+        <button class="btn-outline btn-sm" onclick="markAllPresent()">Mark All Present</button>
+      </div>
+      <div class="row" style="margin-top:0;">
+        <input id="newStudentName" type="text" placeholder="Student ka naam" style="flex:1; min-width:140px;" />
+        <input id="newStudentPhone" type="tel" placeholder="Parent WhatsApp (91...)" style="flex:1; min-width:140px;" />
+        <button class="btn-primary btn-sm" onclick="addStudent()">+ Add</button>
+      </div>
+      <div id="studentList" style="margin-top:12px;"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: FEE RECEIPT -->
+  <section id="tab-fee" class="tab-pane">
+    <div class="card">
+      <h2>Instant Fee Receipt Generator</h2>
+      <label>Student Name</label>
+      <input id="feeName" type="text" placeholder="Jaise: Aarav Sharma" />
+      <label>Class & Month</label>
+      <input id="feeMonth" type="text" value="Class 8 • December 2026" />
+      <label>Amount Paid (₹)</label>
+      <input id="feeAmount" type="number" placeholder="1200" />
+      <label>Parent WhatsApp (91...)</label>
+      <input id="feePhone" type="tel" placeholder="919876543210" />
+
+      <div class="row">
+        <button class="btn-primary" onclick="generateReceipt()">Generate Receipt</button>
+        <button class="btn-green" onclick="sendFeeWhatsApp()">Send Receipt on WhatsApp</button>
+      </div>
+
+      <div id="receiptBox" class="receipt" style="display:none;"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: DASHBOARD -->
+  <section id="tab-dash" class="tab-pane">
+    <div class="card">
+      <h2>Principal Overview</h2>
+      <div class="grid-2">
+        <div class="stat">
+          <div class="num" id="statPresent">0/0</div>
+          <div class="lbl">Present Today</div>
+        </div>
+        <div class="stat">
+          <div class="num" id="statGPS">OFF</div>
+          <div class="lbl">Bus GPS Status</div>
+        </div>
+      </div>
+      <p style="font-size:12px; color:#64748b; margin-top:12px;">
+        Note: Data aapke browser ke <b>localStorage</b> mein save hota hai. Live GPS ke liye phone ki Location permission aur active browser screen zaroori hai.
+      </p>
+    </div>
+  </section>
+
+</div>
+
+<nav class="bottom-nav">
+  <button class="active" onclick="switchTab('gps', this)"><span>Bus GPS</span></button>
+  <button onclick="switchTab('att', this)"><span>Attendance</span></button>
+  <button onclick="switchTab('fee', this)"><span>Fees</span></button>
+  <button onclick="switchTab('dash', this)"><span>Dashboard</span></button>
+</nav>
+
+<script>
+  let watchId = null;
+  let lastCoords = null;
+
+  let students = JSON.parse(localStorage.getItem("vs_students") || "null") || [
+    { name: "Rohan Verma", phone: "919876543210", status: "Present" },
+    { name: "Ananya Patel", phone: "919876543211", status: "Absent" }
+  ];
+
+  function saveStudents() {
+    localStorage.setItem("vs_students", JSON.stringify(students));
+    renderStudents();
+    updateStats();
+  }
+
+  function switchTab(tab, btn) {
+    document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll("nav.bottom-nav button").forEach(b => b.classList.remove("active"));
+    document.getElementById("tab-" + tab).classList.add("active");
+    btn.classList.add("active");
+    updateStats();
+  }
+
+  function startGPS() {
+    if (!navigator.geolocation) {
+      alert("Is browser mein GPS support nahi hai.");
+      return;
+    }
+    document.getElementById("gpsOutput").innerHTML = "Status: Location fetch ho rahi hai...";
+    watchId = navigator.geolocation.watchPosition(
+      pos => {
+        const { latitude, longitude, speed } = pos.coords;
+        lastCoords = { lat: latitude.toFixed(6), lng: longitude.toFixed(6) };
+        const kmh = speed ? (speed * 3.6).toFixed(1) : "0.0";
+        const timeStr = new Date().toLocaleTimeString();
+        const mapUrl = `https://maps.google.com/?q=${lastCoords.lat},${lastCoords.lng}`;
+
+        document.getElementById("gpsOutput").innerHTML =
+          `Status: LIVE<br>Lat: ${lastCoords.lat}, Lng: ${lastCoords.lng}<br>Speed: ${kmh} km/h | Time: ${timeStr}`;
+        const link = document.getElementById("mapLink");
+        link.href = mapUrl;
+        link.style.display = "inline";
+        updateStats();
+      },
+      err => {
+        document.getElementById("gpsOutput").innerHTML = `Error: ${err.message} (Location permission check karein)`;
+      },
+      { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 }
+    );
+  }
+
+  function stopGPS() {
+    if (watchId !== null) {
+      navigator.geolocation.clearWatch(watchId);
+      watchId = null;
+    }
+    document.getElementById("gpsOutput").innerHTML = "Status: Stopped";
+    updateStats();
+  }
+
+  function sendBusWhatsApp() {
+    const phone = document.getElementById("parentPhone").value.replace(/\D/g, "");
+    const route = document.getElementById("busRoute").value;
+    const locPart = lastCoords
+      ? `Live Location: https://maps.google.com/?q=${lastCoords.lat},${lastCoords.lng}`
+      : "Bus trip update bheja ja raha hai.";
+    const msg = encodeURIComponent(`Namaste, ${route} ka update:\n${locPart}`);
+    window.open(`https://wa.me/${phone}?text=${msg}`, "_blank");
+  }
+
+  function addStudent() {
+    const name = document.getElementById("newStudentName").value.trim();
+    const phone = document.getElementById("newStudentPhone").value.replace(/\D/g, "");
+    if (!name) return;
+    students.push({ name, phone: phone || "919876543210", status: "Present" });
+    document.getElementById("newStudentName").value = "";
+    document.getElementById("newStudentPhone").value = "";
+    saveStudents();
+  }
+
+  function setStatus(idx, status) {
+    students[idx].status = status;
+    saveStudents();
+  }
+
+  function markAllPresent() {
+    students = students.map(s => ({ ...s, status: "Present" }));
+    saveStudents();
+  }
+
+  function deleteStudent(idx) {
+    students.splice(idx, 1);
+    saveStudents();
+  }
+
+  function alertParent(idx) {
+    const s = students[idx];
+    const msg = encodeURIComponent(
+      `School Alert: ${s.name} aaj school mein "${s.status}" mark kiye gaye hain (${new Date().toLocaleDateString()}).`
+    );
+    window.open(`https://wa.me/${s.phone}?text=${msg}`, "_blank");
+  }
+
+  function getBadgeClass(status) {
+    if (status === "Present") return "p-badge";
+    if (status === "Leave") return "l-badge";
+    return "a-badge";
+  }
+
+  function renderStudents() {
+    const box = document.getElementById("studentList");
+    if (!students.length) {
+      box.innerHTML = `<p style="font-size:13px; color:#64748b;">Abhi koi student add nahi hai. Upar naam aur number daal kar + Add dabayein.</p>`;
+      return;
+    }
+    box.innerHTML = students.map((s, i) => `
+      <div class="student-item">
+        <div>
+          <strong>${s.name}</strong> <span style="font-size:12px; color:#64748b;">(${s.phone})</span><br>
+          <span class="badge ${getBadgeClass(s.status)}">${s.status}</span>
+        </div>
+        <div class="row" style="margin-top:0;">
+          <button class="btn-green btn-sm" onclick="setStatus(${i}, 'Present')">P</button>
+          <button class="btn-danger btn-sm" onclick="setStatus(${i}, 'Absent')">A</button>
+          <button class="btn-warn btn-sm" onclick="setStatus(${i}, 'Leave')">L</button>
+          <button class="btn-primary btn-sm" onclick="alertParent(${i})">WA</button>
+          <button class="btn-outline btn-sm" onclick="deleteStudent(${i})" title="Delete">×</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function generateReceipt() {
+    const name = document.getElementById("feeName").value.trim() || "Student";
+    const month = document.getElementById("feeMonth").value.trim() || "Monthly Fee";
+    const amt = document.getElementById("feeAmount").value || "0";
+    const recNo = "RCP-" + Math.floor(1000 + Math.random() * 9000);
+    const box = document.getElementById("receiptBox");
+    box.style.display = "block";
+    box.innerHTML = `
+      <strong>FEE RECEIPT (${recNo})</strong><br>
+      Date: ${new Date().toLocaleDateString()}<br>
+      Student: <b>${name}</b><br>
+      Details: ${month}<br>
+      Amount Paid: <b>₹${amt}</b> (Status: PAID)
+    `;
+  }
+
+  function sendFeeWhatsApp() {
+    const name = document.getElementById("feeName").value.trim() || "Student";
+    const month = document.getElementById("feeMonth").value.trim() || "Monthly Fee";
+    const amt = document.getElementById("feeAmount").value || "0";
+    const phone = document.getElementById("feePhone").value.replace(/\D/g, "") || "919876543210";
+    const msg = encodeURIComponent(
+      `Fee Receipt Confirmed!\nStudent: ${name}\nPeriod: ${month}\nAmount Received: ₹${amt}\nThank you.`
+    );
+    window.open(`https://wa.me/${phone}?text=${msg}`, "_blank");
+  }
+
+  function updateStats() {
+    const presentCount = students.filter(s => s.status === "Present").length;
+    document.getElementById("statPresent").innerText = `${presentCount}/${students.length}`;
+    document.getElementById("statGPS").innerText = watchId !== null ? "LIVE" : "OFF";
+  }
+
+  renderStudents();
+  updateStats();
+</script>
+</body>
+</html>
